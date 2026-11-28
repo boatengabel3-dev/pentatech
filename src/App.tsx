@@ -1,0 +1,47 @@
+import { Suspense, lazy } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+
+const Home = lazy(() => import('./pages/Home'));
+const Projects = lazy(() => import('./pages/Projects'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+const Innovation = lazy(() => import('./pages/Innovation'));
+const Achievements = lazy(() => import('./pages/Achievements'));
+const About = lazy(() => import('./pages/About'));
+const Community = lazy(() => import('./pages/Community'));
+const Partnerships = lazy(() => import('./pages/Partnerships'));
+const Join = lazy(() => import('./pages/Join'));
+const Contact = lazy(() => import('./pages/Contact'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+
+function RouteFallback() {
+  return (
+    <div className="skeleton" aria-live="polite" aria-busy="true">
+      Loading page…
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/admin/*" element={<AdminApp />} />
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectDetail />} />
+          <Route path="innovation" element={<Innovation />} />
+          <Route path="achievements" element={<Achievements />} />
+          <Route path="about" element={<About />} />
+          <Route path="community" element={<Community />} />
+          <Route path="partnerships" element={<Partnerships />} />
+          <Route path="join" element={<Join />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+}
