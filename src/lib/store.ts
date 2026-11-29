@@ -586,7 +586,8 @@ const DEMO_PASS = (import.meta.env.VITE_DEMO_ADMIN_PASSCODE as string | undefine
 
 export function isLocalHost(): boolean {
   if (typeof window === 'undefined') return false;
-  return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+  const h = window.location.hostname;
+  return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(h) || /^ais-dev-[a-z0-9.-]+\.run\.app$/i.test(h);
 }
 
 function isLocalAdminActive(): boolean {

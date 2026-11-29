@@ -19,7 +19,11 @@ function isLoopbackRequest(req: IncomingMessage): boolean {
   const addr = req.socket.remoteAddress || '';
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   const validAddr = addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
-  const validHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  const validHost =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    /^ais-dev-[a-z0-9.-]+\.run\.app$/i.test(host);
   return validAddr && validHost;
 }
 
