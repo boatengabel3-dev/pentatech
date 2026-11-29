@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import type { Data } from '../lib/types';
-import { Img, pad } from './ui';
+import { EASE, Img, pad } from './ui';
 
 type P = Data & { id: string };
 
@@ -34,7 +34,7 @@ export function ProjectIndex({ projects }: { projects: P[] }) {
           </span>
         </Link>
       ))}
-      <motion.div className="preview" style={{ x, y }} animate={{ opacity: hover ? 1 : 0, scale: hover ? 1 : 0.9 }} transition={{ duration: 0.3 }}>
+      <motion.div className="preview" style={{ x, y }} animate={{ opacity: hover ? 1 : 0, scale: hover ? 1 : 0.9 }} transition={{ duration: 0.3, ease: EASE }}>
         {hover ? <Img key={hover.id} src={hover.image as string} seed={hover.title as string} /> : null}
       </motion.div>
     </div>

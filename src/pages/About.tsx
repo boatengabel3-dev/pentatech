@@ -134,7 +134,9 @@ export default function About() {
                   <span className="mono" style={{ color: 'var(--gold)' }}>
                     {m.role}
                   </span>
-                  {m.bio ? <p>{m.bio}</p> : null}
+                  {typeof m.bio === 'string' && m.bio.trim() && !/^replace this sample/i.test(m.bio.trim()) ? (
+                    <p>{m.bio}</p>
+                  ) : null}
                   <div className="socials mono">
                     <button
                       type="button"

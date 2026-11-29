@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, Fragment, type ReactNode, type CSSProperti
 import { Link } from 'react-router-dom';
 import { Art } from './Art';
 
-export const EASE = [0.16, 1, 0.3, 1] as const;
+export const EASE = 'easeInOut' as const;
 
 export function Arrow({ up = false }: { up?: boolean }) {
   return (
@@ -32,13 +32,13 @@ function getSharedObserver(): IntersectionObserver | null {
           }
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px -3% 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -4% 0px' },
     );
   }
   return sharedObserver;
 }
 
-/** GPU-composited 0.60s fly-in reveal using a single shared IntersectionObserver. */
+/** GPU-composited 0.50s ease-in-out reveal using a single shared IntersectionObserver. */
 export function Reveal({
   children,
   delay = 0,
@@ -80,7 +80,7 @@ export function Reveal({
   }, []);
 
   const mergedStyle: CSSProperties | undefined =
-    delay > 0 ? { ...style, transitionDelay: `${Math.min(delay, 0.24)}s` } : style;
+    delay > 0 ? { ...style, transitionDelay: `${Math.min(delay, 0.14)}s` } : style;
 
   return (
     <div
@@ -107,7 +107,7 @@ function tokens(text: string): { text: string; em: boolean }[] {
 /** Strips the *emphasis* markers for plain-text attributes. */
 export const plain = (text: string) => text.replace(/\*/g, '');
 
-/** Formal balanced editorial heading with 0.60s fly-in animation. Wrap words in *stars* for italic brass emphasis. */
+/** Formal balanced editorial heading with ease-in-out fly-in animation. Wrap words in *stars* for italic brass emphasis. */
 export function Words({
   text,
   as: Tag = 'h2',

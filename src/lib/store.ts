@@ -20,7 +20,7 @@ const LS = {
   pubVersion: 'pt_pub_ver',
 };
 
-const SEED_VERSION = '8';
+const SEED_VERSION = '9';
 
 type PublishedBundle = {
   updatedAt?: string;
@@ -139,11 +139,20 @@ function syncSeedMedia(stored: Item[]): Item[] {
   return base.map((item) => {
     const title = String(item.data.title ?? item.data.label ?? item.data.name ?? '');
     const match = byKey.get(`${item.collection}|${title}`);
-    if (!match) return item;
+    const cleanBio =
+      item.collection === 'team' &&
+      typeof item.data.bio === 'string' &&
+      /^replace this sample/i.test(item.data.bio.trim())
+        ? ''
+        : item.data.bio;
+    if (!match) {
+      return cleanBio !== item.data.bio ? { ...item, data: { ...item.data, bio: cleanBio } } : item;
+    }
     return {
       ...item,
       data: {
         ...item.data,
+        bio: cleanBio || match.data.bio,
         image: item.data.image || match.data.image,
         logo: item.data.logo || match.data.logo,
         avatar: item.data.avatar || match.data.avatar,

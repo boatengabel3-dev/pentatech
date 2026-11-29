@@ -13,9 +13,13 @@ export interface SelectedTeamMember {
 export function TeamProfileModal({
   selected,
   onClose,
+  onPrev,
+  onNext,
 }: {
   selected: SelectedTeamMember | null;
   onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
 }) {
   const { block } = useContent();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -34,6 +38,13 @@ export function TeamProfileModal({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft' && onPrev) {
+        e.preventDefault();
+        onPrev();
+      } else if (e.key === 'ArrowRight' && onNext) {
+        e.preventDefault();
+        onNext();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -42,12 +53,13 @@ export function TeamProfileModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selected, onClose]);
+  }, [selected, onClose, onPrev, onNext]);
 
   if (!selected || typeof document === 'undefined') return null;
 
   const { member: m, index } = selected;
-  const fullBio = (m.fullBio as string) || (m.bio as string) || '';
+  const rawBio = typeof m.bio === 'string' && !/^replace this sample/i.test(m.bio.trim()) ? m.bio : '';
+  const fullBio = (m.fullBio as string) || rawBio;
   const contributions = asList(m.contributions);
   const directEmail = ((m.email as string) || block('site.email') || '').trim();
   const hasSocials = Boolean(m.linkedin || m.github || m.x || m.portfolio);
@@ -77,15 +89,41 @@ export function TeamProfileModal({
         aria-modal="true"
         aria-labelledby="team-modal-name"
       >
-        <button
-          ref={closeBtnRef}
-          type="button"
-          className="team-modal__close"
-          onClick={onClose}
-          aria-label="Close member profile"
-        >
-          <span aria-hidden="true">&times;</span>
-        </button>
+        <div className="team-modal__topbar">
+          {onPrev || onNext ? (
+            <div className="team-modal__pager">
+              <button
+                type="button"
+                className="team-ctrl-btn"
+                onClick={onPrev}
+                disabled={!onPrev}
+                aria-label="Previous fellow profile"
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              <button
+                type="button"
+                className="team-ctrl-btn"
+                onClick={onNext}
+                disabled={!onNext}
+                aria-label="Next fellow profile"
+              >
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : (
+            <span />
+          )}
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="team-modal__close"
+            onClick={onClose}
+            aria-label="Close member profile"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
 
         <div className="team-modal__grid">
           <div className="team-modal__aside">

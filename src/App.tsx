@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { LogoLoader } from './components/LogoLoader';
 import { isLocalHost } from './lib/store';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -17,11 +18,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 function RouteFallback() {
-  return (
-    <div className="skeleton" aria-live="polite" aria-busy="true">
-      Loading page…
-    </div>
-  );
+  return <LogoLoader fullscreen label="Loading page" />;
 }
 
 export default function App() {

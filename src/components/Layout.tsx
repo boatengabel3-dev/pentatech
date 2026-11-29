@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useContent } from '../context/Content';
 import { Clock, EASE, SmartLink, pad } from './ui';
+import { BootLoader, LogoLoader } from './LogoLoader';
 
 type Theme = 'dark' | 'light';
 
@@ -125,10 +126,10 @@ function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void
           <motion.div
             id="overlay"
             className="overlay"
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: EASE }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: EASE }}
           >
             <div className="overlay__inner">
               <div className="overlay__links">
@@ -163,8 +164,7 @@ function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void
 }
 
 function Footer() {
-  const { block, list } = useContent();
-  const links = list('nav');
+  const { block } = useContent();
   const socials = [
     ['LinkedIn', block('site.linkedin')],
     ['X', block('site.x')],
@@ -184,22 +184,6 @@ function Footer() {
             </div>
             <p className="footer__tagline">{block('site.tagline')}</p>
             <p className="muted footer__address">{block('site.address')}</p>
-          </div>
-          <div>
-            <h6>Pages</h6>
-            <ul>
-              <li>
-                <Link to="/">Home</Link>
-              </li>
-              {links.map((l) => (
-                <li key={l.id}>
-                  <Link to={l.path}>{l.label}</Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/join">Fellowship</Link>
-              </li>
-            </ul>
           </div>
           <div>
             <h6>Correspondence</h6>
@@ -227,6 +211,34 @@ function Footer() {
       </div>
     </footer>
   );
+}
+
+function ScrollProgress() {
+  const [scale, setScale] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      setScale(ratio);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return <div className="progress" style={{ transform: `scaleX(${scale})` }} aria-hidden="true" />;
 }
 
 export function Layout() {
@@ -266,9 +278,11 @@ export function Layout() {
 
   return (
     <>
+      <BootLoader contentLoading={loading} />
+      <ScrollProgress />
       <Nav theme={theme} onToggleTheme={toggleTheme} />
       <main key={pathname} className="page-pan">
-        {loading ? <div className="skeleton">Loading institutional archive…</div> : <Outlet />}
+        {loading ? <LogoLoader label="Loading institutional archive" /> : <Outlet />}
       </main>
       {!loading && <Footer />}
       {error ? (
