@@ -1,4 +1,6 @@
 import { hasSupabase, supabase, MEDIA_BUCKET } from './supabase';
+import { MEDIA } from './media';
+import publishedData from './published.json';
 import { buildSeed } from './seed';
 import type { Data, Item, MediaFile, Submission } from './types';
 
@@ -15,9 +17,64 @@ const LS = {
   subs: 'pt_subs_v1',
   media: 'pt_media_v1',
   seedVersion: 'pt_seed_ver',
+  pubVersion: 'pt_pub_ver',
 };
 
 const SEED_VERSION = '8';
+
+type PublishedBundle = {
+  updatedAt?: string;
+  blocks?: Record<string, string>;
+  items?: Item[];
+};
+
+const published = publishedData as PublishedBundle;
+
+const MEDIA_ENTRIES = Object.entries(MEDIA) as [keyof typeof MEDIA, string][];
+const URL_TO_MEDIA_KEY = new Map<string, string>(MEDIA_ENTRIES.map(([k, v]) => [v, String(k)]));
+
+function encodeMediaRefs<T>(val: T): T {
+  if (typeof val === 'string') {
+    const key = URL_TO_MEDIA_KEY.get(val);
+    return (key ? `media:${key}` : val) as T;
+  }
+  if (Array.isArray(val)) return val.map((v) => encodeMediaRefs(v)) as T;
+  if (val && typeof val === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      out[k] = encodeMediaRefs(v);
+    }
+    return out as T;
+  }
+  return val;
+}
+
+function decodeMediaRefs<T>(val: T): T {
+  if (typeof val === 'string' && val.startsWith('media:')) {
+    const key = val.slice(6);
+    if (key in MEDIA) return MEDIA[key as keyof typeof MEDIA] as T;
+    return val;
+  }
+  if (Array.isArray(val)) return val.map((v) => decodeMediaRefs(v)) as T;
+  if (val && typeof val === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      out[k] = decodeMediaRefs(v);
+    }
+    return out as T;
+  }
+  return val;
+}
+
+function getStarterContent(): { items: Item[]; blocks: Record<string, string> } {
+  if (Array.isArray(published.items) && published.items.length > 0) {
+    return {
+      items: decodeMediaRefs(published.items),
+      blocks: decodeMediaRefs(published.blocks ?? {}),
+    };
+  }
+  return { items: buildSeed(), blocks: {} };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: string) => UUID.test(v);
@@ -116,7 +173,8 @@ export async function fetchAll(): Promise<Snapshot> {
       if (itemsRes.error || blocksRes.error) {
         const msg = itemsRes.error?.message || blocksRes.error?.message || 'Supabase query failed.';
         console.warn('Supabase schema/permission fallback to starter content:', msg);
-        return { items: buildSeed(), blocks: {}, usingSeed: true, schemaError: msg };
+        const starter = getStarterContent();
+        return { items: starter.items, blocks: starter.blocks, usingSeed: true, schemaError: msg };
       }
       const items: Item[] = (itemsRes.data ?? []).map((r) => ({
         id: r.id as string,
@@ -129,29 +187,58 @@ export async function fetchAll(): Promise<Snapshot> {
       (blocksRes.data ?? []).forEach((r) => {
         blocks[r.key as string] = r.value as string;
       });
-      if (items.length === 0) return { items: buildSeed(), blocks, usingSeed: true, schemaError: null };
+      if (items.length === 0) {
+        const starter = getStarterContent();
+        return {
+          items: starter.items,
+          blocks: Object.keys(blocks).length > 0 ? blocks : starter.blocks,
+          usingSeed: true,
+          schemaError: null,
+        };
+      }
       return { items, blocks, usingSeed: false, schemaError: null };
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unable to reach Supabase.';
       console.warn('Supabase connection fallback to starter content:', msg);
-      return { items: buildSeed(), blocks: {}, usingSeed: true, schemaError: msg };
+      const starter = getStarterContent();
+      return { items: starter.items, blocks: starter.blocks, usingSeed: true, schemaError: msg };
     }
   }
 
   const stored = readLS<Item[] | null>(LS.items, null);
   const blocks = readLS<Record<string, string>>(LS.blocks, {});
   const savedVer = readLS<string>(LS.seedVersion, '');
+  const savedPubVer = readLS<string>(LS.pubVersion, '');
+  const hasPublished = Boolean(published.updatedAt && Array.isArray(published.items) && published.items.length > 0);
 
-  if (!stored || stored.length === 0) {
-    // demo mode: materialise the starter content once so it can be edited like real content
-    const seeded = buildSeed().map((s) => ({ ...s, id: newId() }));
+  if (hasPublished && savedPubVer !== published.updatedAt) {
+    const starter = getStarterContent();
+    const materialized = starter.items.map((s) => ({ ...s, id: s.id || newId() }));
     try {
-      writeLS(LS.items, seeded);
+      writeLS(LS.items, materialized);
+      writeLS(LS.blocks, starter.blocks);
+      writeLS(LS.pubVersion, published.updatedAt);
       writeLS(LS.seedVersion, SEED_VERSION);
     } catch {
       /* ignore: storage unavailable */
     }
-    return { items: seeded, blocks, usingSeed: false };
+    return { items: materialized, blocks: starter.blocks, usingSeed: false };
+  }
+
+  if (!stored || stored.length === 0) {
+    // demo mode: materialise the starter/published content once so it can be edited like real content
+    const starter = getStarterContent();
+    const seeded = starter.items.map((s) => ({ ...s, id: s.id || newId() }));
+    const nextBlocks = Object.keys(blocks).length > 0 ? blocks : starter.blocks;
+    try {
+      writeLS(LS.items, seeded);
+      if (Object.keys(nextBlocks).length > 0) writeLS(LS.blocks, nextBlocks);
+      if (published.updatedAt) writeLS(LS.pubVersion, published.updatedAt);
+      writeLS(LS.seedVersion, SEED_VERSION);
+    } catch {
+      /* ignore: storage unavailable */
+    }
+    return { items: seeded, blocks: nextBlocks, usingSeed: false };
   }
 
   if (savedVer !== SEED_VERSION) {
@@ -263,14 +350,14 @@ export async function resetBlock(key: string): Promise<void> {
   writeLS(LS.blocks, current);
 }
 
-/** Copies the built-in starter content into the database (only when it is empty). */
+/** Copies the starter / published content into the database (only when it is empty). */
 export async function importSeed(): Promise<number> {
-  const seed = buildSeed();
+  const starter = getStarterContent();
   if (useRemote() && supabase) {
     const { count, error: cErr } = await supabase.from('items').select('id', { count: 'exact', head: true });
     fail(cErr);
     if ((count ?? 0) > 0) throw new Error('The database already has content, so nothing was imported.');
-    const rows = seed.map((s) => ({
+    const rows = starter.items.map((s) => ({
       collection: s.collection,
       data: s.data,
       position: s.position,
@@ -278,13 +365,67 @@ export async function importSeed(): Promise<number> {
     }));
     const { error } = await supabase.from('items').insert(rows);
     fail(error);
+    const blockRows = Object.entries(starter.blocks).map(([key, value]) => ({
+      key,
+      value,
+      updated_at: new Date().toISOString(),
+    }));
+    if (blockRows.length > 0) {
+      const { error: bErr } = await supabase.from('blocks').upsert(blockRows);
+      fail(bErr);
+    }
     return rows.length;
   }
   writeLS(
     LS.items,
-    seed.map((s) => ({ ...s, id: newId() })),
+    starter.items.map((s) => ({ ...s, id: s.id || newId() })),
   );
-  return seed.length;
+  writeLS(LS.blocks, starter.blocks);
+  return starter.items.length;
+}
+
+/** Saves local browser edits & newly uploaded images directly into src/lib/published.json and public/uploads/. */
+export async function syncToProjectFiles(): Promise<{ savedImages: number; updatedAt: string }> {
+  if (!isLocalHost()) {
+    throw new Error('Saving to project files is only available on localhost.');
+  }
+  const snap = await fetchAll();
+  const payload = {
+    items: encodeMediaRefs(snap.items),
+    blocks: encodeMediaRefs(snap.blocks),
+  };
+  const resp = await fetch('/__pt_sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const text = await resp.text();
+  let res: {
+    ok?: boolean;
+    error?: string;
+    savedImages?: number;
+    updatedAt?: string;
+    items?: Item[];
+    blocks?: Record<string, string>;
+  };
+  try {
+    res = JSON.parse(text) as typeof res;
+  } catch {
+    throw new Error(
+      'File sync endpoint not available. Make sure the app is running with `npm run dev` on localhost.',
+    );
+  }
+  if (!resp.ok || !res.ok) {
+    throw new Error(res.error || 'Failed to save changes to project files.');
+  }
+  const cleanItems = decodeMediaRefs(res.items ?? snap.items);
+  const cleanBlocks = decodeMediaRefs(res.blocks ?? snap.blocks);
+  const updatedAt = res.updatedAt || new Date().toISOString();
+  writeLS(LS.items, cleanItems);
+  writeLS(LS.blocks, cleanBlocks);
+  writeLS(LS.pubVersion, updatedAt);
+  writeLS(LS.seedVersion, SEED_VERSION);
+  return { savedImages: res.savedImages ?? 0, updatedAt };
 }
 
 /** Demo mode only: wipe local data back to starter content. */

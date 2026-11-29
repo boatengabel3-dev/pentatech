@@ -16,7 +16,7 @@ function Login() {
   const { signIn, signInDemo, enterLocalAdmin } = useAuth();
   const { schemaError } = useContent();
   const local = isLocalHost();
-  const [useDemo, setUseDemo] = useState(!hasSupabase || local);
+  const [useDemo, setUseDemo] = useState(!hasSupabase);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
