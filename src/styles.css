@@ -2001,6 +2001,9 @@ em,
   mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
 }
+.team-flow::-webkit-scrollbar {
+  display: none;
+}
 .team-flow__track {
   display: flex;
   width: max-content;
@@ -2017,6 +2020,22 @@ em,
   gap: 1.75rem;
   padding-right: 1.75rem;
   flex-shrink: 0;
+}
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .team-flow {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    padding-inline: var(--gutter);
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .team-flow__track {
+    animation: none;
+    will-change: auto;
+  }
 }
 @keyframes teamFlow {
   from {
