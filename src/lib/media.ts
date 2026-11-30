@@ -9,6 +9,11 @@ import teamRobotics from '../assets/images/team_robotics_portrait_1795834854563.
 import teamAiScientist from '../assets/images/team_ai_scientist_portrait_1795834854593.jpg';
 import teamEnergy from '../assets/images/team_energy_portrait_1795834855017.jpg';
 import teamFintech from '../assets/images/team_fintech_portrait_1795834855247.jpg';
+import memberOne from '../assets/images/member_portrait_one_1796034070028.jpg';
+import memberTwo from '../assets/images/member_portrait_two_1796034071379.jpg';
+import memberThree from '../assets/images/member_portrait_three_1796034070514.jpg';
+import memberFour from '../assets/images/member_portrait_four_1796034071698.jpg';
+import memberFive from '../assets/images/member_portrait_five_1796034071652.jpg';
 import achievementLaureate from '../assets/images/achievement_laureate_ceremony_1795835952085.jpg';
 import achievementMicrogrid from '../assets/images/achievement_microgrid_engineers_1795835951606.jpg';
 import partnerScienceFoundation from '../assets/images/partner_science_foundation_1795835953699.jpg';
@@ -28,6 +33,11 @@ export const MEDIA = {
   teamAiScientist,
   teamEnergy,
   teamFintech,
+  memberOne,
+  memberTwo,
+  memberThree,
+  memberFour,
+  memberFive,
   achievementLaureate,
   achievementMicrogrid,
   partnerScienceFoundation,

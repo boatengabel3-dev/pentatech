@@ -26,7 +26,7 @@ export default function Dashboard() {
   }, []);
 
   const count = (k: string) => all.filter((i) => i.collection === k).length;
-  const main = ['projects', 'innovation', 'achievements', 'events', 'team', 'partners'];
+  const main = ['projects', 'innovation', 'achievements', 'events', 'team', 'members', 'partners'];
 
   async function doImport() {
     setBusy(true);

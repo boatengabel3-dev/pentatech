@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useContent } from '../context/Content';
+import { isLocalHost } from '../lib/store';
 import { Clock, EASE, SmartLink, pad } from './ui';
 import { BootLoader, LogoLoader } from './LogoLoader';
 
@@ -155,6 +156,11 @@ function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void
               <a href={`mailto:${block('site.email')}`}>{block('site.email')}</a>
               <span>{block('site.phone')}</span>
               <span>{block('site.location')}</span>
+              {isLocalHost() ? (
+                <Link to="/admin" className="footer__admin-link">
+                  Admin
+                </Link>
+              ) : null}
             </div>
           </motion.div>
         )}
@@ -206,7 +212,14 @@ function Footer() {
           <span>
             © {new Date().getFullYear()} PentaTech. All rights reserved.
           </span>
-          <Clock label={block('site.location')} />
+          <div className="footer__legal-meta">
+            {isLocalHost() ? (
+              <Link to="/admin" className="footer__admin-link">
+                Admin
+              </Link>
+            ) : null}
+            <Clock label={block('site.location')} />
+          </div>
         </div>
       </div>
     </footer>

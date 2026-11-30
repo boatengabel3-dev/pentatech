@@ -403,6 +403,113 @@ const S: Record<string, Seed[]> = {
     },
   ],
 
+  members: [
+    {
+      published: true,
+      data: {
+        name: 'Abena Kwarteng',
+        role: 'Hardware & PCB Design Member',
+        department: 'Accra Chapter',
+        bio: 'Designs multi-layer embedded sensor boards and rugged field enclosures for autonomous telemetry units.',
+        fullBio:
+          'Abena Kwarteng collaborates within PentaTech’s Accra hardware fabrication lab on mixed-signal sensor boards, low-power telemetry nodes, and modular battery management circuits engineered for rural deployment.',
+        contributions: [
+          'Laid out 4-layer KiCAD sensor telemetry PCBs for agricultural weather stations',
+          'Built field-serviceable IP65 enclosures for autonomous relay hardware',
+          'Mentored incoming maker cohorts during annual PCB fabrication sprints',
+        ],
+        email: 'abena.kwarteng@pentatech.org',
+        avatar: MEDIA.memberOne,
+        portfolio: '/projects',
+        linkedin: 'https://linkedin.com/company/teampentatech',
+        github: 'https://github.com/teampentatech',
+      },
+    },
+    {
+      published: true,
+      data: {
+        name: 'Brian Kiprop',
+        role: 'Applied Machine Learning Member',
+        department: 'Nairobi Chapter',
+        bio: 'Builds edge-quantized inference pipelines and agricultural computer vision benchmarks in Nairobi.',
+        fullBio:
+          'Brian Kiprop works on edge-optimized neural networks and lightweight speech interfaces for low-bandwidth devices across PentaTech’s Nairobi chapter, turning research datasets into field-tested mobile tools.',
+        contributions: [
+          'Trained quantized crop-health vision classifiers for offline mobile inspection',
+          'Contributed data curation pipelines to PentaTech’s African NLP initiative',
+          'Co-facilitated Nairobi edge inference benchmarking workshops',
+        ],
+        email: 'brian.kiprop@pentatech.org',
+        avatar: MEDIA.memberTwo,
+        portfolio: '/innovation',
+        linkedin: 'https://linkedin.com/company/teampentatech',
+        github: 'https://github.com/teampentatech',
+      },
+    },
+    {
+      published: true,
+      data: {
+        name: 'Zainab Bello',
+        role: 'Embedded Firmware & Avionics Member',
+        department: 'Lagos Chapter',
+        bio: 'Develops deterministic C++ telemetry routines and sensor fusion tests for autonomous flight platforms.',
+        fullBio:
+          'Zainab Bello focuses on real-time embedded diagnostics, IMU sensor calibration, and ground-control telemetry protocols within the Lagos engineering chapter, validating autonomous hardware under demanding field conditions.',
+        contributions: [
+          'Implemented redundant sensor-fusion checks for autonomous flight logging',
+          'Built automated hardware-in-the-loop test rigs for telemetry verification',
+          'Documented open-source avionics commissioning checklists for chapter builders',
+        ],
+        email: 'zainab.bello@pentatech.org',
+        avatar: MEDIA.memberThree,
+        portfolio: '/projects',
+        linkedin: 'https://linkedin.com/company/teampentatech',
+        github: 'https://github.com/teampentatech',
+      },
+    },
+    {
+      published: true,
+      data: {
+        name: 'Jean-Luc Habimana',
+        role: 'Clean Energy & Microgrid Member',
+        department: 'Kigali Chapter',
+        bio: 'Engineers smart solar load-monitoring firmware and resilient off-grid storage controllers.',
+        fullBio:
+          'Jean-Luc Habimana advances power electronics telemetry and modular DC microgrid monitoring from PentaTech’s Kigali hub, helping regional fabrication studios and rural hubs maintain uninterrupted clean power.',
+        contributions: [
+          'Developed real-time MQTT power telemetry agents for modular solar inverters',
+          'Benchmarked lithium-iron-phosphate thermal balancing modules in field trials',
+          'Led community microgrid diagnostics clinics for East African maker hubs',
+        ],
+        email: 'jeanluc.habimana@pentatech.org',
+        avatar: MEDIA.memberFour,
+        portfolio: '/innovation',
+        linkedin: 'https://linkedin.com/company/teampentatech',
+      },
+    },
+    {
+      published: true,
+      data: {
+        name: 'Amina Wanjiku',
+        role: 'Distributed Systems & AgriTech Member',
+        department: 'Nairobi Chapter',
+        bio: 'Crafts offline-first cooperative software, farmer credit dashboards, and resilient backend APIs.',
+        fullBio:
+          'Amina Wanjiku builds reliable web and mobile infrastructure for agricultural cooperatives and student discovery platforms, prioritizing offline synchronization, accessibility, and clear UX in low-connectivity environments.',
+        contributions: [
+          'Built offline-resilient cooperative inventory sync modules for AgriTrust AI',
+          'Engineered admissions pathway filtering interfaces for Afriversity pilot users',
+          'Co-authored PentaTech’s distributed API reliability and schema guidelines',
+        ],
+        email: 'amina.wanjiku@pentatech.org',
+        avatar: MEDIA.memberFive,
+        portfolio: '/projects',
+        linkedin: 'https://linkedin.com/company/teampentatech',
+        github: 'https://github.com/teampentatech',
+      },
+    },
+  ],
+
   partners: [
     {
       data: {

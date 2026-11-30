@@ -27,7 +27,7 @@ export default function App() {
   useEffect(() => {
     if (!isLocalHost()) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+      if (e.altKey && e.shiftKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
         e.preventDefault();
         navigate('/admin');
       }

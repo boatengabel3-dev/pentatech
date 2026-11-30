@@ -20,7 +20,7 @@ const LS = {
   pubVersion: 'pt_pub_ver',
 };
 
-const SEED_VERSION = '9';
+const SEED_VERSION = '10';
 
 type PublishedBundle = {
   updatedAt?: string;
@@ -128,19 +128,27 @@ function syncSeedMedia(stored: Item[]): Item[] {
   const hasOnlyPlaceholderTeam =
     storedTeam.length === 0 ||
     storedTeam.every((t) => !t.published && String(t.data.bio ?? '').startsWith('Replace this sample'));
+  const hasMembers = stored.some((i) => i.collection === 'members');
 
-  const base = hasOnlyPlaceholderTeam
+  let base = hasOnlyPlaceholderTeam
     ? [
         ...stored.filter((i) => i.collection !== 'team'),
         ...seed.filter((s) => s.collection === 'team').map((s) => ({ ...s, id: newId() })),
       ]
     : stored;
 
+  if (!hasMembers) {
+    base = [
+      ...base,
+      ...seed.filter((s) => s.collection === 'members').map((s) => ({ ...s, id: newId() })),
+    ];
+  }
+
   return base.map((item) => {
     const title = String(item.data.title ?? item.data.label ?? item.data.name ?? '');
     const match = byKey.get(`${item.collection}|${title}`);
     const cleanBio =
-      item.collection === 'team' &&
+      (item.collection === 'team' || item.collection === 'members') &&
       typeof item.data.bio === 'string' &&
       /^replace this sample/i.test(item.data.bio.trim())
         ? ''

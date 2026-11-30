@@ -177,10 +177,10 @@ function Shell() {
   }, [loadUnread]);
 
   const content = SCHEMAS.filter((s) =>
-    ['projects', 'innovation', 'achievements', 'events', 'team', 'partners'].includes(s.key),
+    ['projects', 'innovation', 'achievements', 'events', 'team', 'members', 'partners'].includes(s.key),
   );
   const pages = SCHEMAS.filter(
-    (s) => !['projects', 'innovation', 'achievements', 'events', 'team', 'partners'].includes(s.key),
+    (s) => !['projects', 'innovation', 'achievements', 'events', 'team', 'members', 'partners'].includes(s.key),
   );
 
   return (
@@ -245,7 +245,8 @@ function Unauthorized() {
         </div>
         <h1 style={{ fontSize: '1.6rem', margin: 0 }}>Unauthorized</h1>
         <div className="err-note">
-          This admin interface is restricted to <code>localhost</code> and cannot be accessed from external or hosted URLs.
+          This admin interface is restricted to <code>localhost</code> and the local development workspace, and cannot be
+          accessed from external or shared public URLs.
         </div>
         <Link to="/" className="abtn abtn--gold" style={{ textAlign: 'center', justifyContent: 'center' }}>
           ← Back to website

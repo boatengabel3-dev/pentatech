@@ -113,6 +113,14 @@ export const BLOCKS: BlockDef[] = [
   ),
   t('Home — sections', 'home.partners.title', 'Partners: title', 'Supported by global technology & research alliances'),
   t('Home — sections', 'home.partners.link', 'Partners: link text', 'Inquire about strategic institutional partnerships'),
+  t('Home — sections', 'home.members.label', 'Members: label', 'Collective Members'),
+  t('Home — sections', 'home.members.title', 'Members: title', 'Builders across the *PentaTech* network'),
+  p(
+    'Home — sections',
+    'home.members.body',
+    'Members: intro',
+    'Engineers, researchers, and hardware builders advancing sovereign prototypes across our regional chapters. Select any member to inspect their profile.',
+  ),
   t('Home — closing', 'home.cta.title', 'Closing headline', "Building tomorrow, today."),
   p(
     'Home — closing',

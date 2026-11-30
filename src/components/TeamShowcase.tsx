@@ -4,16 +4,31 @@ import { Monogram } from './Art';
 import { TeamProfileModal, type SelectedTeamMember } from './TeamProfileModal';
 import { Arrow, Img, pad } from './ui';
 
-export function TeamShowcase({ team }: { team: Data[] }) {
+export function TeamShowcase({
+  team,
+  items,
+  ariaLabel = 'Team lineup flow',
+  profileLabel = 'Fellowship Profile',
+  fallbackDept = 'Engineering Fellow',
+  itemNoun = 'fellow',
+}: {
+  team?: Data[];
+  items?: Data[];
+  ariaLabel?: string;
+  profileLabel?: string;
+  fallbackDept?: string;
+  itemNoun?: string;
+}) {
   const [selected, setSelected] = useState<SelectedTeamMember | null>(null);
+  const entries = items ?? team ?? [];
 
-  if (team.length === 0) return null;
+  if (entries.length === 0) return null;
 
-  const durationSec = Math.max(30, team.length * 7.5);
+  const durationSec = Math.max(30, entries.length * 7.5);
 
   const renderTile = (member: Data, idx: number, isDuplicate: boolean) => {
     const num = idx + 1;
-    const dept = String(member.department ?? '').trim() || 'Engineering Fellow';
+    const dept = String(member.department ?? '').trim() || fallbackDept;
     return (
       <button
         key={`${isDuplicate ? 'dup' : 'main'}-${String(member.id ?? member.name)}-${idx}`}
@@ -49,16 +64,16 @@ export function TeamShowcase({ team }: { team: Data[] }) {
 
   return (
     <>
-      <div className={`team-flow ${selected ? 'is-paused' : ''}`} role="region" aria-label="Team lineup flow">
+      <div className={`team-flow ${selected ? 'is-paused' : ''}`} role="region" aria-label={ariaLabel}>
         <div
           className="team-flow__track"
           style={{ ['--team-duration' as string]: `${durationSec}s` }}
         >
           <div className="team-flow__group">
-            {team.map((member, idx) => renderTile(member, idx, false))}
+            {entries.map((member, idx) => renderTile(member, idx, false))}
           </div>
           <div className="team-flow__group" aria-hidden="true">
-            {team.map((member, idx) => renderTile(member, idx, true))}
+            {entries.map((member, idx) => renderTile(member, idx, true))}
           </div>
         </div>
       </div>
@@ -66,19 +81,22 @@ export function TeamShowcase({ team }: { team: Data[] }) {
       <TeamProfileModal
         selected={selected}
         onClose={() => setSelected(null)}
+        profileLabel={profileLabel}
+        fallbackDept={fallbackDept}
+        itemNoun={itemNoun}
         onPrev={
-          team.length > 1 && selected
+          entries.length > 1 && selected
             ? () => {
-                const prevIdx = (selected.index - 2 + team.length) % team.length;
-                setSelected({ member: team[prevIdx], index: prevIdx + 1 });
+                const prevIdx = (selected.index - 2 + entries.length) % entries.length;
+                setSelected({ member: entries[prevIdx], index: prevIdx + 1 });
               }
             : undefined
         }
         onNext={
-          team.length > 1 && selected
+          entries.length > 1 && selected
             ? () => {
-                const nextIdx = selected.index % team.length;
-                setSelected({ member: team[nextIdx], index: nextIdx + 1 });
+                const nextIdx = selected.index % entries.length;
+                setSelected({ member: entries[nextIdx], index: nextIdx + 1 });
               }
             : undefined
         }

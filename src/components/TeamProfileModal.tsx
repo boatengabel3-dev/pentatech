@@ -15,11 +15,17 @@ export function TeamProfileModal({
   onClose,
   onPrev,
   onNext,
+  profileLabel = 'Fellowship Profile',
+  fallbackDept = 'Engineering Fellow',
+  itemNoun = 'fellow',
 }: {
   selected: SelectedTeamMember | null;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
+  profileLabel?: string;
+  fallbackDept?: string;
+  itemNoun?: string;
 }) {
   const { block } = useContent();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -97,7 +103,7 @@ export function TeamProfileModal({
                 className="team-ctrl-btn"
                 onClick={onPrev}
                 disabled={!onPrev}
-                aria-label="Previous fellow profile"
+                aria-label={`Previous ${itemNoun} profile`}
               >
                 <span aria-hidden="true">←</span>
               </button>
@@ -106,7 +112,7 @@ export function TeamProfileModal({
                 className="team-ctrl-btn"
                 onClick={onNext}
                 disabled={!onNext}
-                aria-label="Next fellow profile"
+                aria-label={`Next ${itemNoun} profile`}
               >
                 <span aria-hidden="true">→</span>
               </button>
@@ -119,7 +125,7 @@ export function TeamProfileModal({
             type="button"
             className="team-modal__close"
             onClick={onClose}
-            aria-label="Close member profile"
+            aria-label={`Close ${itemNoun} profile`}
           >
             <span aria-hidden="true">&times;</span>
           </button>
@@ -136,7 +142,7 @@ export function TeamProfileModal({
               />
             </div>
             <div className="team-modal__badge-row">
-              <span className="mono">{(m.department as string) || 'Engineering Fellow'}</span>
+              <span className="mono">{(m.department as string) || fallbackDept}</span>
               <span className="team-modal__idx tabular-nums">{pad(index)}</span>
             </div>
           </div>
@@ -145,7 +151,7 @@ export function TeamProfileModal({
             <header className="team-modal__header">
               <span className="eyebrow">
                 <span className="eyebrow__num">{pad(index)}.</span>
-                <span>Fellowship Profile</span>
+                <span>{profileLabel}</span>
               </span>
               <h2 id="team-modal-name" className="team-modal__name">
                 {m.name}
@@ -184,7 +190,7 @@ export function TeamProfileModal({
                 {directEmail ? (
                   <>
                     <a href={`mailto:${directEmail}`} className="btn btn--gold">
-                      Email {String(m.name || '').split(' ').slice(-1)[0] || 'Fellow'} <Arrow />
+                      Email {String(m.name || '').split(' ').slice(-1)[0] || (itemNoun === 'member' ? 'Member' : 'Fellow')} <Arrow />
                     </a>
                     <button
                       type="button"

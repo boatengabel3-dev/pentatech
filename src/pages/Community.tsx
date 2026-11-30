@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
+import { TeamShowcase } from '../components/TeamShowcase';
 import { useContent } from '../context/Content';
-import { Arrow, Eyebrow, Img, PageHero, Reveal, Words, pad } from '../components/ui';
+import { Arrow, Eyebrow, Img, PageHero, Reveal, SectionHead, Words, pad } from '../components/ui';
 
 export default function Community() {
   const { block, list } = useContent();
   const chapters = list('chapters');
   const programs = list('programs');
+  const members = list('members');
 
   return (
     <>
@@ -68,7 +70,29 @@ export default function Community() {
         </section>
       )}
 
-      <section className="section">
+      {members.length > 0 && (
+        <section className="section team-flow-section" aria-label="Collective members lineup">
+          <div className="wrap">
+            <SectionHead
+              n="03"
+              label={block('home.members.label')}
+              title={block('home.members.title')}
+              body={block('home.members.body')}
+              to="/join"
+              toLabel="Apply for membership"
+            />
+          </div>
+          <TeamShowcase
+            items={members}
+            ariaLabel="Members lineup flow"
+            profileLabel="Member Profile"
+            fallbackDept="Collective Member"
+            itemNoun="member"
+          />
+        </section>
+      )}
+
+      <section className={members.length > 0 ? 'section section--alt' : 'section'}>
         <div className="wrap">
           <Reveal>
             <div className="banner">

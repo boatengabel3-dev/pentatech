@@ -10,6 +10,7 @@ export default function Home() {
   const metrics = list('metrics');
   const projects = list('projects');
   const team = list('team');
+  const members = list('members');
   const featured = projects.filter((p) => p.featured);
   const showcase = (featured.length ? featured : projects).slice(0, 4);
 
@@ -151,6 +152,29 @@ export default function Home() {
             />
           </div>
           <TeamShowcase team={team} />
+        </section>
+      )}
+
+      {/* ------------------------------------------------ 04. Collective Members Flow */}
+      {members.length > 0 && (
+        <section className="section section--alt team-flow-section" aria-label="Collective members lineup">
+          <div className="wrap">
+            <SectionHead
+              n="04"
+              label={block('home.members.label')}
+              title={block('home.members.title')}
+              body={block('home.members.body')}
+              to="/community"
+              toLabel="Explore community"
+            />
+          </div>
+          <TeamShowcase
+            items={members}
+            ariaLabel="Members lineup flow"
+            profileLabel="Member Profile"
+            fallbackDept="Collective Member"
+            itemNoun="member"
+          />
         </section>
       )}
 
